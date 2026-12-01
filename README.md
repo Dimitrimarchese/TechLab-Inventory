@@ -14,7 +14,6 @@ Sistema orientado a objetos desenvolvido em Java para gerenciamento de ativos de
 6. [Requisitos e Execução](#requisitos-e-execução)
 7. [Saída Esperada](#saída-esperada)
 8. [Decisões de Projeto](#decisões-de-projeto)
-9. [Progressão de Aulas](#progressão-de-aulas)
 
 ---
 
@@ -230,14 +229,3 @@ A serialização CSV e JSON foi implementada manualmente com `java.io.BufferedWr
 Falhas de conexão ao banco representam erros de infraestrutura irrecuperáveis no contexto da aplicação. Modelá-las como unchecked elimina a necessidade de propagação forçada em todos os pontos de chamada, mantendo as assinaturas dos métodos de negócio limpas.
 
 ---
-
-## Progressão de Aulas
-
-| Aula | Tema |
-|---|---|
-| 05 | Herança, polimorfismo e classes abstratas |
-| 06 | Interfaces (`INotificavel`, `IPersistencia<T>`, `IConexaoBD`) |
-| 07 | Exceções customizadas (checked e unchecked) |
-| 08 | Persistência com JDBC e SQLite — padrão DAO, DDL automático, CRUD |
-| 09 | Coleções e Genéricos — `GerenciadorAtivos`, `GerenciadorChamados`, Streams |
-| 10 | Persistência em Arquivos — exportação CSV e JSON com `java.io` |
