@@ -156,18 +156,21 @@ A coluna `detalhe_especifico` armazena os atributos específicos de cada subclas
 - Java 17 ou superior (uso de pattern matching com `instanceof`)
 - Driver JDBC SQLite: `sqlite-jdbc-3.36.0.3.jar`
 
-**1. Clone o repositório**
+**1. Clone o repositório ou baixe o .zip**
 
 ```bash
 git clone https://github.com/Dimitrimarchese/TechLab-Inventory.git
 cd TechLab-Inventory
+# ou
+<> Code
+└── Download.ZIP
 ```
 
 **2. Baixe o driver SQLite e coloque na raiz do projeto**
 
 ```
 sqlite-jdbc-3.36.0.3.jar
-#URL
+# URL
 https://repo1.maven.org/maven2/org/xerial/sqlite-jdbc/3.36.0.3/sqlite-jdbc-3.36.0.3.jar
 ```
 
