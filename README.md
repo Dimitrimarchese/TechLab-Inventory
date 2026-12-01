@@ -1,104 +1,127 @@
 # TechLab — Sistema de Gerenciamento de Ativos de TI
 
-> Sistema orientado a objetos em Java para gerenciamento de ativos de TI e chamados de suporte, com persistência em SQLite e exportação para CSV/JSON.
+Sistema orientado a objetos desenvolvido em Java para gerenciamento de ativos de infraestrutura de TI e chamados de suporte técnico, com persistência em banco de dados relacional SQLite e exportação de dados nos formatos CSV e JSON.
 
 ---
 
-## 📋 Sobre o Projeto
+## Sumário
 
-O **TechLab** é um sistema de gerenciamento de infraestrutura de TI desenvolvido como projeto de estudo progressivo em Java, cobrindo os pilares da POO, coleções genéricas, tratamento de exceções, persistência em banco de dados e exportação de arquivos.
-
-O sistema controla três tipos de ativos — **Servidores**, **Estações de Trabalho** e **Dispositivos de Rede** — além de **Chamados de Suporte** vinculados a esses ativos, com cálculo de custo mensal de manutenção e notificações automáticas na abertura de chamados.
+1. [Descrição](#descrição)
+2. [Arquitetura do Projeto](#arquitetura-do-projeto)
+3. [Conceitos e Padrões Aplicados](#conceitos-e-padrões-aplicados)
+4. [Funcionalidades](#funcionalidades)
+5. [Modelo de Dados](#modelo-de-dados)
+6. [Requisitos e Execução](#requisitos-e-execução)
+7. [Saída Esperada](#saída-esperada)
+8. [Decisões de Projeto](#decisões-de-projeto)
+9. [Progressão de Aulas](#progressão-de-aulas)
 
 ---
 
-## Arquitetura
+## Descrição
+
+O TechLab é um sistema de gerenciamento de infraestrutura de TI desenvolvido como projeto acadêmico progressivo, com objetivo de aplicar na prática os conceitos fundamentais da Programação Orientada a Objetos em Java — herança, polimorfismo, interfaces, tratamento de exceções, coleções genéricas, persistência via JDBC e manipulação de arquivos.
+
+O sistema modela três categorias de ativos de TI (`Servidor`, `EstacaoTrabalho`, `DispositivoRede`) e chamados de suporte (`ChamadoSuporte`) vinculados a esses ativos. Cada execução demonstra o ciclo completo: persistência em banco, gerenciamento em memória com filtros e ordenações, e exportação dos dados para arquivos externos.
+
+---
+
+## Arquitetura do Projeto
 
 ```
 Techlab/
-├── negocio/                  # Entidades de domínio
-│   ├── AtivoTI.java          # Classe abstrata base
-│   ├── Servidor.java
-│   ├── EstacaoTrabalho.java
-│   ├── DispositivoRede.java
-│   └── ChamadoSuporte.java   # Implementa INotificavel
+├── negocio/
+│   ├── AtivoTI.java                        # Classe abstrata base do domínio
+│   ├── Servidor.java                        # Subclasse: IP, SO, RAM
+│   ├── EstacaoTrabalho.java                 # Subclasse: departamento, usuário
+│   ├── DispositivoRede.java                 # Subclasse: número de portas
+│   └── ChamadoSuporte.java                  # Entidade de suporte; implementa INotificavel
 │
-├── interfaces/               # Contratos
-│   ├── IConexaoBD.java
-│   ├── IPersistencia.java    # Genérica: IPersistencia<T>
-│   └── INotificavel.java
+├── interfaces/
+│   ├── IConexaoBD.java                      # Contrato de conexão ao banco
+│   ├── IPersistencia.java                   # Interface genérica de CRUD: IPersistencia<T>
+│   └── INotificavel.java                    # Contrato de notificação
 │
-├── dao/                      # Camada de acesso a dados
-│   ├── AtivoDAO.java
-│   └── ChamadoDAO.java
+├── dao/
+│   ├── AtivoDAO.java                        # Implementação de IPersistencia<AtivoTI>
+│   └── ChamadoDAO.java                      # Implementação de IPersistencia<ChamadoSuporte>
 │
-├── db/                       # Infraestrutura de banco
-│   └── ConexaoBanco.java     # SQLite via JDBC
+├── db/
+│   └── ConexaoBanco.java                    # Implementação de IConexaoBD; DDL automático
 │
-├── gerenciador/              # Gerenciamento em memória
-│   ├── GerenciadorAtivos.java
-│   └── GerenciadorChamados.java
+├── gerenciador/
+│   ├── GerenciadorAtivos.java               # Operações em memória sobre List<AtivoTI>
+│   └── GerenciadorChamados.java             # Operações em memória sobre List<ChamadoSuporte>
 │
-├── arquivo/                  # Exportação
-│   └── ArquivoExportador.java
+├── arquivo/
+│   └── ArquivoExportador.java               # Exportação CSV e JSON via java.io
 │
-├── excecoes/                 # Exceções customizadas
-│   ├── EquipamentoNaoEncontradoException.java
-│   └── FalhaConexaoBDException.java
+├── excecoes/
+│   ├── EquipamentoNaoEncontradoException.java  # Checked — ativo não localizado
+│   └── FalhaConexaoBDException.java            # Unchecked — falha de infraestrutura
 │
-└── Main.java                 # Entry point — demonstração completa
+└── Main.java                                # Ponto de entrada; demonstração sequencial completa
 ```
 
 ---
 
-## 🧱 Conceitos Aplicados
+## Conceitos e Padrões Aplicados
 
-| Aula | Tema | Implementação |
-|------|------|---------------|
-| POO | Herança e Polimorfismo | `AtivoTI` → `Servidor`, `EstacaoTrabalho`, `DispositivoRede` |
-| POO | Abstração | `calcularCustoManutencaoMensal()` abstrato, implementado por subclasse |
-| Interfaces | Contrato comportamental | `INotificavel`, `IPersistencia<T>`, `IConexaoBD` |
-| Exceções | Checked e Unchecked | `EquipamentoNaoEncontradoException`, `FalhaConexaoBDException` |
-| Coleções | Genéricos e Streams | `filtrarPorTipo(Class<T>)`, Stream + Collectors |
-| Persistência | JDBC + SQLite | DAO pattern com PreparedStatement, DDL automático |
-| Arquivos | java.io | Exportação CSV e JSON manual sem dependência externa |
+| Conceito | Implementação no Projeto |
+|---|---|
+| Herança | `AtivoTI` como superclasse abstrata; `Servidor`, `EstacaoTrabalho` e `DispositivoRede` como subclasses concretas |
+| Polimorfismo | `calcularCustoManutencaoMensal()` com lógica distinta por subclasse; listas de `AtivoTI` operam sobre qualquer subtipo |
+| Abstração | Método abstrato força contrato de custo sem implementação na superclasse |
+| Interfaces | `IPersistencia<T>` define CRUD genérico; `INotificavel` define contrato de notificação; `IConexaoBD` desacopla acesso ao banco |
+| Exceções customizadas | `EquipamentoNaoEncontradoException` (checked) para falha de negócio; `FalhaConexaoBDException` (unchecked) para falha de infraestrutura |
+| Coleções e Genéricos | `filtrarPorTipo(Class<T>)` em `GerenciadorAtivos`; operações com `Stream`, `Comparator` e `Collectors` |
+| Padrão DAO | Separação completa entre lógica de negócio e acesso a dados; `PreparedStatement` para prevenção de SQL injection |
+| JDBC puro | Gerenciamento manual de `Connection`, `PreparedStatement` e `ResultSet`; DDL executado na inicialização |
+| Persistência em Arquivos | Exportação manual de CSV e JSON com `BufferedWriter`; escape de campos e serialização sem biblioteca externa |
+| Pattern Matching | `instanceof` com binding (`Servidor s`, `EstacaoTrabalho et`) disponível a partir do Java 16 |
 
 ---
 
-## ⚙️ Funcionalidades
+## Funcionalidades
 
 ### Ativos de TI
-- Cadastro, busca, atualização e remoção (CRUD completo via DAO)
-- Tipos: `Servidor` (IP, SO, RAM), `EstacaoTrabalho` (departamento, usuário), `DispositivoRede` (nº de portas)
-- Cálculo de custo mensal por tipo:
-  - Servidor: `RAM × R$ 50,00`
-  - Estação de Trabalho: `R$ 150,00 fixo`
-  - Dispositivo de Rede: `portas × R$ 200,00`
+
+- CRUD completo via `AtivoDAO`: salvar, buscar por ID, listar todos, atualizar, deletar
+- Cálculo de custo mensal de manutenção por subtipo:
+  - `Servidor`: `capacidadeRAM * 50.0`
+  - `EstacaoTrabalho`: valor fixo de `150.0`
+  - `DispositivoRede`: `numeroPortas * 200.0`
 
 ### Chamados de Suporte
-- Abertura com prioridade (`ALTA`, `MEDIA`, `BAIXA`) e vínculo a um ativo
-- Notificação automática no console ao criar chamado (`INotificavel`)
-- Filtros por prioridade, ativo vinculado e trecho do título
 
-### Gerenciadores em Memória
-- `GerenciadorAtivos`: filtro por tipo genérico, ordenação por modelo/custo, relatório formatado
-- `GerenciadorChamados`: filtro por prioridade/ativo/título, ordenação por prioridade e data
+- Abertura com prioridade (`ALTA`, `MEDIA`, `BAIXA`) e referência obrigatória a um ativo
+- Notificação automática no console ao instanciar (`INotificavel.notificar()` chamado no construtor)
+- Dois construtores: criação nova (dispara notificação) e reconstituição do banco (sem notificação)
+
+### Gerenciamento em Memória
+
+- `GerenciadorAtivos`: filtro por tipo genérico, filtro por status, ordenação por modelo e por custo, relatório formatado, custo total
+- `GerenciadorChamados`: filtro por prioridade, por ativo vinculado, por trecho do título; ordenação por prioridade e por data de abertura
 
 ### Exportação de Dados
-- `ativos.csv` e `ativos.json`
-- `chamados.csv` e `chamados.json`
-- Implementação manual com `java.io.BufferedWriter` — sem biblioteca externa
+
+Geração de quatro arquivos na raiz do projeto ao final de cada execução:
+
+| Arquivo | Formato |
+|---|---|
+| `ativos.csv` | Campos: id, patrimônio, modelo, tipo, status, detalhe, custo_mensal |
+| `ativos.json` | Array de objetos com os mesmos campos |
+| `chamados.csv` | Campos: id, título, descrição, prioridade, data_abertura, ativo_patrimônio |
+| `chamados.json` | Array de objetos com os mesmos campos |
 
 ---
 
-## 🗄️ Banco de Dados
+## Modelo de Dados
 
-SQLite local via JDBC. O banco `techlab.db` é criado automaticamente na raiz do projeto na primeira execução.
-
-**Schema:**
+O banco `techlab.db` é criado automaticamente em SQLite na primeira execução.
 
 ```sql
-CREATE TABLE ativos (
+CREATE TABLE IF NOT EXISTS ativos (
     id                 INTEGER PRIMARY KEY AUTOINCREMENT,
     patrimonio         TEXT NOT NULL UNIQUE,
     nome               TEXT NOT NULL,
@@ -106,7 +129,7 @@ CREATE TABLE ativos (
     detalhe_especifico TEXT
 );
 
-CREATE TABLE chamados (
+CREATE TABLE IF NOT EXISTS chamados (
     id             INTEGER PRIMARY KEY AUTOINCREMENT,
     titulo         TEXT NOT NULL,
     descricao      TEXT NOT NULL,
@@ -117,88 +140,104 @@ CREATE TABLE chamados (
 );
 ```
 
-> O campo `detalhe_especifico` serializa os atributos específicos de cada subclasse em formato `pipe-separated` (ex.: `192.168.1.10|Ubuntu Server 22.04|64` para Servidor).
+A coluna `detalhe_especifico` armazena os atributos específicos de cada subclasse em formato `pipe-separated`:
+
+| Subtipo | Formato |
+|---|---|
+| `Servidor` | `ipEstatico\|sistemaOperacional\|capacidadeRAM` |
+| `EstacaoTrabalho` | `departamento\|usuarioAlocado` |
+| `DispositivoRede` | `numeroPortas` |
 
 ---
 
-## 🚀 Como Executar
+## Requisitos e Execução
 
+**Pré-requisitos**
 
-```1. Clone o repositório
-git clone https://github.com/seu-usuario/techlab-inventory.git
-cd techlab-inventory
+- Java 17 ou superior (uso de pattern matching com `instanceof`)
+- Driver JDBC SQLite: `sqlite-jdbc-3.36.0.3.jar`
+
+**1. Clone o repositório**
+
+```bash
+git clone https://github.com/Dimitrimarchese/TechLab-Inventory.git
+cd TechLab-Inventory
 ```
 
-```2. Baixe o driver SQLite e coloque na raiz do projeto:
+**2. Baixe o driver SQLite e coloque na raiz do projeto**
+
+```
 sqlite-jdbc-3.36.0.3.jar
+#URL
+https://repo1.maven.org/maven2/org/xerial/sqlite-jdbc/3.36.0.3/sqlite-jdbc-3.36.0.3.jar
 ```
 
-```3. Crie a pasta de saída
+**3. Crie a pasta de saída**
+
+```bash
 mkdir out
 ```
 
-```4. Compile
+**4. Compile**
+
+```bash
 # Windows
 javac -cp "sqlite-jdbc-3.36.0.3.jar" -d out -sourcepath src src/Techlab/Main.java
 
-# Linux / Mac
+# Linux / macOS
 javac -cp "sqlite-jdbc-3.36.0.3.jar" -d out -sourcepath src src/Techlab/Main.java
 ```
 
-```5. Execute
+**5. Execute**
+
+```bash
 # Windows
 java -cp "out;sqlite-jdbc-3.36.0.3.jar" Techlab.Main
 
-# Linux / Mac
+# Linux / macOS
 java -cp "out:sqlite-jdbc-3.36.0.3.jar" Techlab.Main
 ```
-
-### Pré-requisitos
-- Java 17+ (uso de `pattern matching` para `instanceof`)
-- Driver JDBC SQLite: [`sqlite-jdbc-3.36.0.3.jar`](https://github.com/xerial/sqlite-jdbc)
-
-```
-
-### Com IDE (IntelliJ IDEA / Eclipse)
-1. Adicionar `sqlite-jdbc-3.36.0.3.jar` como dependência do projeto
-2. Executar `Main.java`
 
 ---
 
 ## Saída Esperada
 
-Ao executar, o sistema:
-1. Inicializa o banco SQLite e cria as tabelas
-2. Persiste 3 ativos e 3 chamados
-3. Exibe relatórios formatados em memória
-4. Aplica filtros e ordenações
-5. Exporta os 4 arquivos (`ativos.csv`, `ativos.json`, `chamados.csv`, `chamados.json`)
-6. Demonstra captura de `EquipamentoNaoEncontradoException` com ID inexistente
-7. Remove um ativo e lista os restantes
+A execução percorre as seguintes etapas em sequência:
+
+1. Inicialização do banco SQLite e criação das tabelas (idempotente)
+2. Persistência de três ativos e três chamados no banco
+3. Exibição de relatórios formatados em memória (ativos e chamados)
+4. Aplicação de filtros por tipo, prioridade e texto
+5. Ordenação por modelo e por custo mensal decrescente
+6. Exportação dos quatro arquivos de dados
+7. Demonstração de captura de `EquipamentoNaoEncontradoException` com ID inexistente
+8. Remoção de um ativo e listagem dos registros restantes
 
 ---
 
-##  Arquivos Gerados
+## Decisões de Projeto
 
-| Arquivo | Conteúdo |
-|---------|----------|
-| `techlab.db` | Banco SQLite com dados persistidos |
-| `ativos.csv` | Lista de ativos em formato CSV |
-| `ativos.json` | Lista de ativos em formato JSON |
-| `chamados.csv` | Lista de chamados em formato CSV |
-| `chamados.json` | Lista de chamados em formato JSON |
+**Serialização pipe-separated em `detalhe_especifico`**  
+Permite armazenar atributos polimórficos distintos por subclasse em uma única coluna, simplificando o schema relacional para o contexto didático. A alternativa de design em produção seria o padrão *Table Per Concrete Class*, com tabelas separadas para `servidores`, `estacoes_trabalho` e `dispositivos_rede`.
 
----
+**JDBC sem ORM**  
+A camada de acesso a dados foi implementada diretamente com JDBC para evidenciar o funcionamento de `PreparedStatement`, `ResultSet` e gerenciamento de ciclo de vida da `Connection`, antes de introduzir abstrações como JPA/Hibernate.
 
-## Decisões Técnicas
+**Exportação sem biblioteca externa**  
+A serialização CSV e JSON foi implementada manualmente com `java.io.BufferedWriter` para demonstrar o funcionamento de streams de saída de caracteres, escape de campos e controle de codificação (`UTF-8`), sem dependências além do driver JDBC.
 
-**Por que serialização pipe-separated no `detalhe_especifico`?**  
-Permite armazenar atributos polimórficos em uma única coluna sem schema por subclasse, simplificando o modelo relacional para fins didáticos. Em produção, o design recomendado seria tabelas separadas por tipo (Table Per Concrete Class).
-
-**Por que DAO sem ORM?**  
-O objetivo é demonstrar o funcionamento do JDBC puro — PreparedStatement, ResultSet, gerenciamento de conexão — antes de abstrair com frameworks como Hibernate.
-
-**Por que `java.io` sem Jackson/Gson?**  
-A exportação manual de CSV e JSON evidencia o funcionamento de streams de saída e escape de caracteres, sem depender de dependências externas além do driver JDBC.
+**`FalhaConexaoBDException` como `RuntimeException`**  
+Falhas de conexão ao banco representam erros de infraestrutura irrecuperáveis no contexto da aplicação. Modelá-las como unchecked elimina a necessidade de propagação forçada em todos os pontos de chamada, mantendo as assinaturas dos métodos de negócio limpas.
 
 ---
+
+## Progressão de Aulas
+
+| Aula | Tema |
+|---|---|
+| 05 | Herança, polimorfismo e classes abstratas |
+| 06 | Interfaces (`INotificavel`, `IPersistencia<T>`, `IConexaoBD`) |
+| 07 | Exceções customizadas (checked e unchecked) |
+| 08 | Persistência com JDBC e SQLite — padrão DAO, DDL automático, CRUD |
+| 09 | Coleções e Genéricos — `GerenciadorAtivos`, `GerenciadorChamados`, Streams |
+| 10 | Persistência em Arquivos — exportação CSV e JSON com `java.io` |
